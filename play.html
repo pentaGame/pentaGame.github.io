@@ -1,0 +1,92 @@
+<!doctype html>
+<!--
+  Download page for the promo links (docs/promo_plan.md 2). Copy this file with
+  icon_512.png and feature.png to the public site (the repository that serves
+  https://pentagame.github.io/), after filling in SETTINGS.
+  One address per channel: play.html?c=yt, tt, ig, kr, gl
+-->
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ASSEMBLE · Robot Boxing</title>
+<meta name="description" content="부품을 골라 로봇을 만들고 리그에 도전하세요. Build your robot and fight.">
+<meta property="og:title" content="ASSEMBLE · Robot Boxing">
+<meta property="og:description" content="부품을 골라 로봇을 만들고 리그에 도전하세요. Build your robot and fight.">
+<meta property="og:image" content="https://pentagame.github.io/feature.png">
+<style>
+	:root { --bg: #140e26; --panel: #221a3a; --text: #f4f1ff; --soft: #b9b0d6; --gold: #ffcf33; --orange: #f76e12; }
+	* { box-sizing: border-box; }
+	body { margin: 0; word-break: keep-all; background: var(--bg); color: var(--text); font: 18px/1.5 system-ui, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; }
+	main { max-width: 520px; margin: 0 auto; padding: 0 20px 48px; text-align: center; }
+	.hero { width: 100%; display: block; border-radius: 0 0 20px 20px; }
+	.icon { width: 104px; height: 104px; border-radius: 24px; margin-top: -52px; border: 4px solid var(--bg); }
+	h1 { font-size: 30px; margin: 10px 0 4px; }
+	p { color: var(--soft); margin: 0 0 22px; }
+	a.store { display: block; padding: 18px; margin: 12px 0; border-radius: 16px; background: var(--panel); color: var(--text);
+		font-size: 20px; font-weight: 700; text-decoration: none; }
+	a.store.mine { background: var(--orange); }
+	a.store:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
+	.note { font-size: 15px; }
+</style>
+</head>
+<body>
+<main>
+	<img class="hero" src="feature.png" alt="">
+	<img class="icon" src="icon_512.png" alt="">
+	<h1>ASSEMBLE</h1>
+	<p id="line"></p>
+	<a class="store" id="apple"></a>
+	<a class="store" id="google"></a>
+	<p class="note" id="note"></p>
+</main>
+<script>
+const SETTINGS = {
+	appleId: "6836312496",        // the number in the App Store address (id123456789 -> "123456789")
+	appleProvider: "",    // pt= of a campaign link made in App Store Connect
+	googleId: "com.penta.roboBoxing",
+	googleLive: true,     // false until the Google Play page opens for everyone
+};
+const CHANNELS = { yt: ["youtube", "YT_SHORTS"], tt: ["tiktok", "TIKTOK"], ig: ["instagram", "INSTAGRAM"],
+	kr: ["community", "KR_COMMUNITY"], gl: ["community", "GLOBAL_COMMUNITY"] };
+
+const korean = (navigator.language || "").startsWith("ko");
+document.documentElement.lang = korean ? "ko" : "en";
+const code = new URLSearchParams(location.search).get("c");
+const [source, campaign] = Object.hasOwn(CHANNELS, code) ? CHANNELS[code] : ["direct", "DIRECT"];
+const say = (ko, en) => korean ? ko : en;
+const get = (id) => document.getElementById(id);
+
+get("line").textContent = say("부품을 골라 로봇을 만들고 리그에 도전하세요. 무료입니다.", "Build your robot and fight your way up the league. Free to play.");
+
+const apple = get("apple"), google = get("google");
+apple.textContent = say("App Store에서 받기", "Get it on the App Store");
+google.textContent = say("Google Play에서 받기", "Get it on Google Play");
+if (SETTINGS.appleId) {
+	const link = new URL("https://apps.apple.com/app/apple-store/id" + SETTINGS.appleId);
+	if (SETTINGS.appleProvider) link.searchParams.set("pt", SETTINGS.appleProvider);
+	link.searchParams.set("ct", campaign);
+	link.searchParams.set("mt", "8");
+	apple.href = link;
+} else {
+	apple.hidden = true;
+}
+if (SETTINGS.googleLive) {
+	const tags = new URLSearchParams({ utm_source: source, utm_campaign: campaign });
+	const link = new URL("https://play.google.com/store/apps/details");
+	link.searchParams.set("id", SETTINGS.googleId);
+	for (const [name, value] of tags) link.searchParams.set(name, value);
+	link.searchParams.set("referrer", tags.toString());
+	google.href = link;
+} else {
+	google.hidden = true;
+}
+for (const button of [apple, google]) if (button.hidden) button.style.display = "none";
+
+const agent = navigator.userAgent;
+if (/iPhone|iPad|iPod/.test(agent)) apple.classList.add("mine");
+else if (/Android/.test(agent)) { google.classList.add("mine"); google.after(apple); }
+get("note").textContent = say("버튼이 열리지 않으면 스토어에서 'ASSEMBLE 로봇 복싱'을 검색하세요.", "If a button does not open, search ASSEMBLE Robot Boxing in your store.");
+</script>
+</body>
+</html>
